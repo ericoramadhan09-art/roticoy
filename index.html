@@ -340,19 +340,18 @@
       const API_URL = 'PASTE_URL_EXEC_DI_SINI';
 
       async function callServer(method, args) {
-        let password = sessionStorage.getItem('password');
-        if (!password) {
-          password = window.prompt('Password inventaris:') || '';
-          sessionStorage.setItem('password', password);
-        }
         // Tanpa header Content-Type supaya tidak kena CORS preflight
         const res = await fetch(API_URL, {
           method: 'POST',
-          body: JSON.stringify({ method: method, args: args || [], password: password })
+          body: JSON.stringify({ method: method, args: args || [] })
         });
-        const json = await res.json();
+        let json;
+        try {
+          json = await res.json();
+        } catch (e) {
+          throw new Error('Apps Script tidak bisa diakses. Cek URL /exec dan akses deployment: Anyone.');
+        }
         if (!json.ok) {
-          if (json.error === 'Password salah.') sessionStorage.removeItem('password');
           throw new Error(json.error);
         }
         return json.result;
